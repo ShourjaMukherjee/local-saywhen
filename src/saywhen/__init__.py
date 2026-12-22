@@ -1,7 +1,3 @@
-"""saywhen: ablation studies on open end-of-turn detection models."""
+"""saywhen: local dictation, and a study of end-of-turn detection."""
 
 __version__ = "0.1.0"
-
-
-def main() -> None:
-    print(f"saywhen {__version__}")

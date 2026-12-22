@@ -7,23 +7,25 @@ authors = [
 ]
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "datasets>=5.2.0",
-    "huggingface-hub>=2.8.0",
-    "matplotlib>=3.11.2",
-    "numpy>=2.5.5",
-    "onnxruntime>=1.32.0",
-    "pandas>=3.1.2",
-    "praat-parselmouth>=0.4.7",
-    "pyarrow>=27.0.0",
-    "scipy>=1.18.1",
-    "silero-vad>=6.3",
-    "sounddevice>=0.5",
-    "soundfile>=0.14.0",
-    "transformers>=5.27.1",
+    "datasets",
+    "huggingface-hub",
+    "matplotlib",
+    "moshi-mlx>=0.3.0",
+    "numpy",
+    "onnxruntime",
+    "pandas",
+    "praat-parselmouth",
+    "pyarrow",
+    "pynput>=1.8.2",
+    "scipy",
+    "silero-vad",
+    "sounddevice",
+    "soundfile",
+    "transformers",
 ]
 
 [project.scripts]
-saywhen = "saywhen:main"
+saywhen = "saywhen.app.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.11.22,<0.12.0"]

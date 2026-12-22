@@ -1,0 +1,28 @@
+# To do
+
+## Next: reply system (part 2)
+
+A voice agent that answers: speech in, a local LLM, speech out.
+
+- [ ] Pick the pieces: small local LLM (mlx-lm), Pocket TTS for the voice
+- [ ] End-of-turn detection, so the agent knows when to answer (Smart Turn, Kyutai pause heads)
+- [ ] Interruption: stop the reply when the user speaks
+- [ ] Decide: same repo or a second one
+
+## Dictation
+
+- [ ] Choose the microphone by name (`--mic`), and warn when the level is too low
+- [ ] Try it in apps that block simulated typing, and list the limits in the README
+- [ ] Smaller or faster speech model: Kyutai 4-bit, Parakeet, Moonshine. Measure word error rate, delay, memory
+- [ ] Check the start-of-stream failure on more microphones and speakers
+- [ ] Run as a menu bar app, not from a terminal
+
+## Turn detection study
+
+- [ ] Silence ablation: is the score only a silence timer? Control for the zero padding in eot-bench
+- [ ] Prosody ablations: flat pitch, final-syllable compression, low-pass, against the resynthesis control
+- [ ] Per-category and Hindi curves; text-only model (NAMO) on the same clips
+- [ ] Context length: 0.5 to 8 s
+- [ ] Kyutai pause heads on real speech, not 3 synthetic clips
+- [ ] Sweep the Silero timeout baseline on the data
+- [ ] Ask LiveKit which licence the eot-bench data has (card says CC-BY 4.0, README says Apache-2.0)

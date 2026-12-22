@@ -11,10 +11,10 @@ This repo studies what open end-of-turn models listen to, by editing the audio a
 
     uv run saywhen
 
-Press `ctrl+alt+space` and speak. The words appear in the focused text box as you talk.
+Tap the right Option key and speak. The words appear in the focused text box as you talk.
 A level meter shows while it records, and a sound marks the start and the end.
 It stops when you finish: Smart Turn decides after 0.8 s of silence, and 2.5 s of silence always ends it.
-Press the hotkey again to stop at once.
+Tap the key again to stop at once.
 
 macOS asks for three permissions for your terminal app: Microphone, Accessibility and Input Monitoring.
 

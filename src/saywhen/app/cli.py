@@ -1,6 +1,6 @@
 """saywhen: press the hotkey and speak; the words appear in the focused text box as you talk.
 
-saywhen                  wait for the hotkey (ctrl+alt+space); press again to stop early
+saywhen                  wait for a tap of the right Option key; tap again to stop early
 saywhen --file a.wav     transcribe a file through the same pipeline and print the result
 """
 
@@ -16,7 +16,6 @@ from saywhen.app.dictate import Dictation, Result
 from saywhen.models.base import resample
 from saywhen.models.kyutai_stt import FRAME, SAMPLE_RATE
 
-HOTKEY = "<ctrl>+<alt>+<space>"
 SOUND_START = "/System/Library/Sounds/Tink.aiff"
 SOUND_END = "/System/Library/Sounds/Pop.aiff"
 
@@ -52,14 +51,19 @@ def mic_frames(stop: threading.Event, on_frame=lambda frame: None):
 
 def report(result: Result, seconds: float) -> None:
     asked = " ".join(f"{t}s:{p}" for t, p in result.events) or "none"
-    print(f"\n[{result.reason}] {result.audio_s:.1f}s audio in {seconds:.1f}s | asked: {asked}")
+    print(
+        f"[{result.reason}] {result.audio_s:.1f}s audio ({result.speech_s:.1f}s speech, "
+        f"peak {result.peak:.2f}) in {seconds:.1f}s | asked: {asked}"
+    )
 
 
-def play(sound: str) -> None:
-    subprocess.Popen(["afplay", sound])
+def play(sound: str, wait: bool = False) -> None:
+    (subprocess.run if wait else subprocess.Popen)(["afplay", sound])
 
 
-def listen(dictation: Dictation) -> None:
+def listen(dictation: Dictation, save_audio: str | None) -> None:
+    import sounddevice as sd
+    import soundfile as sf
     from pynput import keyboard
 
     from saywhen.app.insert import Typist
@@ -68,8 +72,29 @@ def listen(dictation: Dictation) -> None:
     overlay = Overlay()
     pressed, stop, busy = threading.Event(), threading.Event(), threading.Event()
 
-    def on_hotkey():
-        (stop if busy.is_set() else pressed).set()
+    def on_press(key):
+        if key == keyboard.Key.alt_r:
+            (stop if busy.is_set() else pressed).set()
+
+    def dictate_once():
+        play(SOUND_START, wait=True)  # finish before the microphone opens, or it counts as speech
+        overlay.visible = True
+        heard = []
+
+        def on_frame(frame):
+            overlay.push(frame)
+            heard.append(frame)
+
+        start = time.perf_counter()
+        result = dictation.run(mic_frames(stop, on_frame), on_text=Typist().type)
+        if stop.is_set():
+            result.reason = "stopped"
+        overlay.visible = False
+        play(SOUND_END)
+        print(repr(result.text))
+        report(result, time.perf_counter() - start)
+        if save_audio and heard:
+            sf.write(save_audio, np.concatenate(heard), SAMPLE_RATE)
 
     def loop():
         while True:
@@ -77,21 +102,13 @@ def listen(dictation: Dictation) -> None:
             pressed.clear()
             stop.clear()
             busy.set()
-            overlay.visible = True
-            play(SOUND_START)
-            start = time.perf_counter()
-            result = dictation.run(mic_frames(stop, overlay.push), on_text=Typist().type)
-            if stop.is_set():
-                result.reason = "stopped"
-            overlay.visible = False
-            play(SOUND_END)
-            print(result.text)
-            report(result, time.perf_counter() - start)
+            dictate_once()
             busy.clear()
 
-    with keyboard.GlobalHotKeys({HOTKEY: on_hotkey}):
+    with keyboard.Listener(on_press=on_press):
         threading.Thread(target=loop, daemon=True).start()
-        print(f"Ready. Press {HOTKEY} and speak. Ctrl+C quits.")
+        print(f"Microphone: {sd.query_devices(kind='input')['name']}")
+        print("Ready. Tap the right Option key and speak. Ctrl+C quits.")
         overlay.run()  # AppKit needs the main thread
 
 
@@ -101,6 +118,7 @@ def main() -> None:
         "--file", help="transcribe this audio file, with no microphone and no typing"
     )
     parser.add_argument("--quantize", type=int, choices=[4, 8], help="bits for the STT weights")
+    parser.add_argument("--save-audio", metavar="WAV", help="keep the last dictation, to debug it")
     args = parser.parse_args()
 
     print("Loading models...")
@@ -111,4 +129,4 @@ def main() -> None:
         print(result.text)
         report(result, time.perf_counter() - start)
         return
-    listen(dictation)
+    listen(dictation, args.save_audio)

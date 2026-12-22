@@ -1,0 +1,46 @@
+[project]
+name = "saywhen"
+version = "0.1.0"
+description = "What does a turn detector really listen to? Ablation studies on open end-of-turn models, fully local."
+authors = [
+    { name = "Shourja Mukherjee", email = "24550770+ShourjaMukherjee@users.noreply.github.com" }
+]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "datasets>=5.2.0",
+    "huggingface-hub>=2.8.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "onnxruntime>=1.32.0",
+    "pandas>=3.1.2",
+    "praat-parselmouth>=0.4.7",
+    "pyarrow>=27.0.0",
+    "scipy>=1.18.1",
+    "silero-vad>=6.3",
+    "sounddevice>=0.5",
+    "soundfile>=0.14.0",
+    "transformers>=5.27.1",
+]
+
+[project.scripts]
+saywhen = "saywhen:main"
+
+[build-system]
+requires = ["uv_build>=0.11.22,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.uv]
+environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: needs model weights or downloaded data"]
+
+[tool.ruff]
+line-length = 100

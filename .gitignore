@@ -1,0 +1,21 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Upstream clones, data, model weights, caches
+third_party/
+data/
+*.onnx
+*.safetensors
+*.parquet
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.env

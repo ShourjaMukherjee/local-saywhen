@@ -15,6 +15,7 @@ CACHE = Path(__file__).resolve().parents[3] / "data" / "kyutai" / "hf" / "hub"
 SAMPLE_RATE = 24000
 FRAME = 1920
 TEXT_DELAY_S = 0.5
+MAX_SECONDS = 30 * 60  # one stream; a longer limit costs nothing
 PAUSE_HORIZONS_S = (0.5, 1.0, 2.0, 3.0)
 _PADDING_TOKENS = (0, 3)
 
@@ -56,7 +57,7 @@ class KyutaiSTT:
         self.mimi.reset_state()
         self.gen = models.LmGen(
             model=self.model,
-            max_steps=4096,
+            max_steps=MAX_SECONDS * SAMPLE_RATE // FRAME,
             text_sampler=utils.Sampler(top_k=25, temp=0),
             audio_sampler=utils.Sampler(top_k=250, temp=0.8),
             check=False,

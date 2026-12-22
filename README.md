@@ -2,32 +2,41 @@
 
 Talk into any text box on your Mac. Fully local.
 
-The hard part of dictation is not the transcription. It is knowing when you have finished.
-This repo studies what open end-of-turn models listen to, by editing the audio and watching the score move.
-
-**Status:** first dictation version works on audio files. Live use on a microphone is not yet confirmed. No ablation results yet.
+**Status:** dictation works on a live microphone. Tested by one person on one Mac.
 
 ## Dictate
 
     uv run saywhen
 
 Tap the right Option key and speak. The words appear in the focused text box as you talk.
-A level meter shows while it records, and a sound marks the start and the end.
-It stops when you finish: Smart Turn decides after 0.8 s of silence, and 2.5 s of silence always ends it.
-Tap the key again to stop at once.
+Tap the key again to stop. A level meter shows while it records, and a sound marks the start and the end.
 
-macOS asks for three permissions for your terminal app: Microphone, Accessibility and Input Monitoring.
+- The text runs about 0.6 s behind your voice. The speech model has a fixed 0.5 s delay.
+- The microphone stays open while the app runs, so the first word is not cut. Audio is kept only during a dictation.
+- A dictation stops by itself after 60 s without speech, or after 30 min.
+- macOS asks for three permissions for your terminal app: Microphone, Accessibility and Input Monitoring.
+- English and French only.
 
-    uv run saywhen --file clip.wav   # same pipeline on a file: prints text, the reason it ended, and each Smart Turn score
+    uv run saywhen --file clip.wav   # same pipeline on a file
     uv run saywhen --quantize 4      # 4-bit speech model: less memory, faster
 
-The speech model is English and French only.
+## A finding
+
+Kyutai STT 1B gave no text at all when a stream opened with 0.5 s or more of quiet before speech from a quiet microphone.
+With 0.32 s or less it transcribed everything. The upstream MLX script does the same.
+So the app holds the audio until it hears speech, then feeds the model from 0.4 s before that.
+Measured on one recording from one microphone.
+
+## Next: turn detection
+
+This repo also holds a study of end-of-turn models (Smart Turn, the Kyutai pause heads): audio edits, an evaluation path and a reproduced baseline.
+Dictation does not use it. It is the base for a second project, a voice agent that must know when you have finished.
 
 ## What works today
 
 | Piece | State |
 |---|---|
-| Dictation | Kyutai STT types the text, Silero VAD finds silence, Smart Turn ends the turn |
+| Dictation | Kyutai STT types the text; Silero VAD finds the first speech |
 | Smart Turn v3.2 (8 MB, ONNX, CPU) | About 17 ms per clip on an M3 |
 | Baseline | Reproduces the published eot-bench numbers for English and Hindi exactly |
 | Audio edits | Silence, truncation, context mask, low-pass, noise, flat pitch, final-syllable compression, resynthesis control |
@@ -35,7 +44,7 @@ The speech model is English and French only.
 
 ## Run it
 
-    make test            # 252 tests, no downloads, a few seconds
+    make test            # 247 tests, no downloads, a few seconds
     make data            # English and Hindi eval data, about 0.85 GB
     make repro-baseline  # about 2.5 min; fails if we drift from the published numbers
 
@@ -46,7 +55,7 @@ Needs macOS on Apple Silicon and [uv](https://docs.astral.sh/uv/).
 | Path | Content |
 |---|---|
 | `src/saywhen/edits/` | Audio edits. Pure, seeded, each with unit tests |
-| `src/saywhen/app/` | The dictation tool: endpoint logic, typing, level meter, CLI |
+| `src/saywhen/app/` | The dictation tool: pipeline, typing, level meter, CLI |
 | `src/saywhen/models/` | Turn detector and speech-to-text wrappers |
 | `src/saywhen/eval/` | Data loading, scoring, metrics |
 | `scripts/` | Data download, baseline check, Kyutai probe |

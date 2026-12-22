@@ -1,6 +1,6 @@
-"""saywhen: press the hotkey and speak; the words appear in the focused text box as you talk.
+"""saywhen: tap a key and speak; the words appear in the focused text box as you talk.
 
-saywhen                  wait for a tap of the right Option key; tap again to stop early
+saywhen                  tap the right Option key to start, tap it again to stop
 saywhen --file a.wav     transcribe a file through the same pipeline and print the result
 """
 
@@ -9,6 +9,7 @@ import queue
 import subprocess
 import threading
 import time
+from collections import deque
 
 import numpy as np
 
@@ -18,6 +19,7 @@ from saywhen.models.kyutai_stt import FRAME, SAMPLE_RATE
 
 SOUND_START = "/System/Library/Sounds/Tink.aiff"
 SOUND_END = "/System/Library/Sounds/Pop.aiff"
+PREROLL_FRAMES = 4  # audio from just before the tap, so the first word is not cut
 
 
 def file_frames(path: str):
@@ -29,31 +31,50 @@ def file_frames(path: str):
         yield audio[start : start + FRAME]
 
 
-def mic_frames(stop: threading.Event, on_frame=lambda frame: None):
-    import sounddevice as sd
+class Mic:
+    """Stays open while the app runs: opening the device at each tap costs up to a second.
 
-    blocks: queue.Queue[np.ndarray] = queue.Queue()
-    with sd.InputStream(
-        channels=1,
-        dtype="float32",
-        samplerate=SAMPLE_RATE,
-        blocksize=FRAME,
-        callback=lambda data, *_: blocks.put(data[:, 0].copy()),
-    ):
-        while not stop.is_set():
-            try:
-                frame = blocks.get(timeout=0.2)
-            except queue.Empty:
-                continue
-            on_frame(frame)
-            yield frame
+    Between dictations it keeps only the last few frames in memory.
+    """
+
+    def __init__(self):
+        import sounddevice as sd
+
+        self.recent = deque(maxlen=PREROLL_FRAMES)
+        self.live: queue.Queue[np.ndarray] | None = None
+        self.name = sd.query_devices(kind="input")["name"]
+        self.stream = sd.InputStream(
+            channels=1,
+            dtype="float32",
+            samplerate=SAMPLE_RATE,
+            blocksize=FRAME,
+            callback=self._on_audio,
+        )
+        self.stream.start()
+
+    def _on_audio(self, data, *_):
+        frame = data[:, 0].copy()
+        (self.live.put if self.live else self.recent.append)(frame)
+
+    def frames(self, stop: threading.Event):
+        live = queue.Queue()
+        for frame in list(self.recent):
+            live.put(frame)
+        self.live = live
+        try:
+            while not stop.is_set():
+                try:
+                    yield live.get(timeout=0.1)
+                except queue.Empty:
+                    continue
+        finally:
+            self.live = None
 
 
 def report(result: Result, seconds: float) -> None:
-    asked = " ".join(f"{t}s:{p}" for t, p in result.events) or "none"
     print(
         f"[{result.reason}] {result.audio_s:.1f}s audio ({result.speech_s:.1f}s speech, "
-        f"peak {result.peak:.2f}) in {seconds:.1f}s | asked: {asked}"
+        f"peak {result.peak:.2f}) in {seconds:.1f}s"
     )
 
 
@@ -62,13 +83,13 @@ def play(sound: str) -> None:
 
 
 def listen(dictation: Dictation, save_audio: str | None) -> None:
-    import sounddevice as sd
     import soundfile as sf
     from pynput import keyboard
 
     from saywhen.app.insert import Typist
     from saywhen.app.overlay import Overlay
 
+    mic = Mic()
     overlay = Overlay()
     pressed, stop, busy = threading.Event(), threading.Event(), threading.Event()
 
@@ -81,14 +102,14 @@ def listen(dictation: Dictation, save_audio: str | None) -> None:
         overlay.visible = True
         heard = []
 
-        def on_frame(frame):
-            overlay.push(frame)
-            heard.append(frame)
+        def frames():
+            for frame in mic.frames(stop):
+                overlay.push(frame)
+                heard.append(frame)
+                yield frame
 
         start = time.perf_counter()
-        result = dictation.run(mic_frames(stop, on_frame), on_text=Typist().type)
-        if stop.is_set():
-            result.reason = "stopped"
+        result = dictation.run(frames(), on_text=Typist().type)
         overlay.visible = False
         play(SOUND_END)
         print(repr(result.text))
@@ -107,8 +128,8 @@ def listen(dictation: Dictation, save_audio: str | None) -> None:
 
     with keyboard.Listener(on_press=on_press):
         threading.Thread(target=loop, daemon=True).start()
-        print(f"Microphone: {sd.query_devices(kind='input')['name']}")
-        print("Ready. Tap the right Option key and speak. Ctrl+C quits.")
+        print(f"Microphone: {mic.name}")
+        print("Ready. Tap the right Option key to start, and again to stop. Ctrl+C quits.")
         overlay.run()  # AppKit needs the main thread
 
 

@@ -45,6 +45,10 @@ class KyutaiSTT:
         self.tokenizer = sentencepiece.SentencePieceProcessor(fetch(config["tokenizer_name"]))
         self.model.warmup()
         self.reset()
+        # The first stream after loading transcribes worse than later ones, so spend it here.
+        for _ in range(12):
+            self.step(np.zeros(FRAME, dtype=np.float32))
+        self.reset()
 
     def reset(self) -> None:
         for cache in self.model.transformer_cache:

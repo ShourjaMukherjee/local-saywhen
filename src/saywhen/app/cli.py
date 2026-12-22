@@ -57,8 +57,8 @@ def report(result: Result, seconds: float) -> None:
     )
 
 
-def play(sound: str, wait: bool = False) -> None:
-    (subprocess.run if wait else subprocess.Popen)(["afplay", sound])
+def play(sound: str) -> None:
+    subprocess.Popen(["afplay", sound])
 
 
 def listen(dictation: Dictation, save_audio: str | None) -> None:
@@ -77,7 +77,7 @@ def listen(dictation: Dictation, save_audio: str | None) -> None:
             (stop if busy.is_set() else pressed).set()
 
     def dictate_once():
-        play(SOUND_START, wait=True)  # finish before the microphone opens, or it counts as speech
+        play(SOUND_START)
         overlay.visible = True
         heard = []
 

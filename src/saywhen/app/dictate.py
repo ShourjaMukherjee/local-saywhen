@@ -15,6 +15,10 @@ from saywhen.models.smart_turn import SECONDS, SmartTurn
 
 FRAME_S = FRAME / SAMPLE_RATE
 VAD_RATE, VAD_CHUNK = 16000, 512
+# Kyutai STT gives no text at all if the stream opens with 0.5 s or more of quiet (measured on a
+# quiet microphone), so it is fed only from just before the first speech.
+PREROLL_FRAMES = 5
+ONSET_FRAMES = 2  # speech frames in a row that count as a start; one alone may be a click
 
 
 @dataclass
@@ -55,18 +59,28 @@ class Dictation:
 
         endpoint = Endpointer(ask, **self.endpoint_options)
         reason = "end of audio"
+        waiting = deque(maxlen=PREROLL_FRAMES)
+        started, run_length = False, 0
         for frame in frames:
             elapsed += FRAME_S
             recent.append(frame)
             peak = max(peak, float(np.abs(frame).max()))
-            hear(frame)
             pending = np.concatenate([pending, resample(frame, SAMPLE_RATE, VAD_RATE)])
             speech = False
             while len(pending) >= VAD_CHUNK:
                 chunk, pending = pending[:VAD_CHUNK], pending[VAD_CHUNK:]
                 speech |= self.vad(torch.from_numpy(chunk), VAD_RATE).item() >= 0.5
+            run_length = run_length + 1 if speech else 0
+            if started:
+                hear(frame)
+            else:
+                waiting.append(frame)
+                if run_length >= ONSET_FRAMES:
+                    started = True
+                    for held in waiting:
+                        hear(held)
             speech_s += FRAME_S * speech
-            if endpoint.update(speech, FRAME_S):
+            if endpoint.update(speech and started, FRAME_S):
                 reason = endpoint.reason
                 break
 

@@ -16,6 +16,8 @@ A voice agent that answers: speech in, a local LLM, speech out.
 - [ ] Smaller or faster speech model: Kyutai 4-bit, Parakeet, Moonshine. Measure word error rate, delay, memory
 - [ ] Check the start-of-stream failure on more microphones and speakers
 - [ ] Run as a menu bar app, not from a terminal
+- [ ] Chrome extension, to share it. Two routes: a thin extension that talks to this app on localhost,
+      or a model that runs in the browser on WebGPU (Moonshine or Whisper; no Kyutai web build known)
 
 ## Turn detection study
 

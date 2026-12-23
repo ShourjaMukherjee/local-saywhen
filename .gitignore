@@ -19,3 +19,6 @@ data/
 .ruff_cache/
 .DS_Store
 .env
+
+# pi harness
+agent/pi/node_modules/

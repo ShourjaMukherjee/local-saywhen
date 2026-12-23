@@ -6,8 +6,11 @@ A voice agent that answers: speech in, a local LLM, speech out.
 
 - [x] Voice: Pocket TTS runs locally, first audio in under 0.1 s (`docs/leads/tts.md`)
 - [ ] Pocket TTS as a separate process: its `sentencepiece` conflicts with `moshi-mlx`
-- [ ] Pick the small local LLM
-- [ ] Agent harness: try the pi harness against a local model server; else a minimal loop of our own
+- [x] pi harness runs on llama-server with Qwen3.5 2B and 4B, 4-bit (`docs/leads/pi.md`, `agent/pi/`)
+- [x] Own minimal loop (`src/saywhen/agent/`) answers and calls tools on the 2B model
+- [ ] Keep one pi process per conversation (RPC), so the agent has memory
+- [ ] Limit pi's tools and turns: it has no sandbox and no turn limit
+- [ ] Join the parts: dictation text to the agent, sentences to Pocket TTS
 - [ ] End-of-turn detection, so the agent knows when to answer (Smart Turn, Kyutai pause heads)
 - [ ] Interruption: stop the reply when the user speaks
 - [ ] Decide: same repo or a second one

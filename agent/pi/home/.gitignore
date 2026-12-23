@@ -1,0 +1,5 @@
+auth.json
+models-store.json
+sessions/
+*.log
+bin/

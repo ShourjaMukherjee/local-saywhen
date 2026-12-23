@@ -1,0 +1,19 @@
+{
+  "providers": {
+    "local": {
+      "baseUrl": "http://127.0.0.1:8089/v1",
+      "api": "openai-completions",
+      "apiKey": "unused",
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false,
+        "maxTokensField": "max_tokens",
+        "thinkingFormat": "qwen-chat-template"
+      },
+      "models": [
+        { "id": "qwen3.5-4b", "reasoning": true, "contextWindow": 16384, "maxTokens": 2048 },
+        { "id": "qwen3.5-2b", "reasoning": true, "contextWindow": 16384, "maxTokens": 2048 }
+      ]
+    }
+  }
+}

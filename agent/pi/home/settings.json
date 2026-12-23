@@ -1,0 +1,7 @@
+{
+  "defaultProvider": "local",
+  "defaultModel": "qwen3.5-4b",
+  "defaultThinkingLevel": "off",
+  "compaction": { "reserveTokens": 2048, "keepRecentTokens": 4096 },
+  "enableAnalytics": false
+}

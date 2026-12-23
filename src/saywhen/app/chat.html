@@ -44,7 +44,7 @@
   <p>Click one to see how the model fails.</p>
   <div id="fails"></div>
   <h2>Not built yet</h2>
-  <p>Interruption while the voice speaks. Internet. Timers. Control of apps or files.</p>
+  <p>Interruption by voice: use Speak or Esc to stop an answer. Internet. Timers. Control of apps or files.</p>
   <h2>How it works</h2>
   <p>A small local model answers. It has three tools: the clock, save a note, read the notes. Speak uses the dictation model for your voice, Smart Turn to hear that you have finished, and Pocket TTS for the answer. It remembers the last 10 turns of this chat.</p>
 </aside>
@@ -98,6 +98,7 @@ async function ask(message, speak = false) {
   await events("/ask", { message, speak }, (event) => {
       if (event.text) { bot ??= add("bot", ""); bot.textContent += event.text; log.scrollTop = log.scrollHeight; }
       if (event.tool) { add("tool", `tool ${event.tool}(${Object.values(event.arguments).join(", ")}) → ${event.result}`); bot = null; }
+      if (event.interrupted) add("tool", "interrupted");
       if (event.error) add("error", event.error);
   });
   send.disabled = false;
@@ -108,13 +109,17 @@ document.querySelector("form").onsubmit = (e) => {
   e.preventDefault();
   const message = box.value.trim();
   if (!message || send.disabled) return;
+  hush();
   box.value = "";
   ask(message).catch((error) => { add("error", String(error)); send.disabled = false; });
 };
-// A spoken question gets a spoken answer.
+const hush = () => fetch("/hush", { method: "POST" });
+document.onkeydown = (e) => { if (e.key === "Escape") hush(); };
+// A spoken question gets a spoken answer. Speak or Esc stops the answer and the voice.
 mic.onclick = async () => {
   if (mic.textContent === "Stop") return fetch("/stop", { method: "POST" });
   mic.textContent = "Stop";
+  await hush();
   box.value = "";
   await events("/listen", {}, (event) => { if (event.text) box.value += event.text; });
   mic.textContent = "Speak";

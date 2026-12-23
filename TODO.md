@@ -11,7 +11,9 @@ A voice agent that answers: speech in, a local LLM, speech out.
 - [ ] Keep one pi process per conversation (RPC), so the agent has memory
 - [ ] Limit pi's tools and turns: it has no sandbox and no turn limit
 - [x] Chat page joins the parts: voice in, Smart Turn end of turn, agent, spoken answer
-- [ ] Interruption: stop the voice when the user speaks. No echo cancellation yet, so the microphone hears the answer
+- [x] Interruption by Speak or Esc: stops the voice and the answer
+- [ ] Interruption by voice. Needs echo cancellation: move the microphone and the playback into the browser, as Unmute does
+- [ ] Pipecat: not used, except its Smart Turn model. Look again if the pipeline grows (more transports, more services)
 - [ ] Chat page on pi (RPC) as a second backend
 - [ ] Measure memory and delay of all parts together
 - [ ] End-of-turn detection, so the agent knows when to answer (Smart Turn, Kyutai pause heads)

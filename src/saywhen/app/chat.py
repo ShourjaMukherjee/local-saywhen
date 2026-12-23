@@ -74,6 +74,9 @@ class Voice:
             self.speaker.stdin.write(" ".join(sentence.split()) + "\n")
             self.speaker.stdin.flush()
 
+    def hush(self) -> None:
+        self.say("\0")  # speaker.py: STOP
+
 
 def start_llm(size: str) -> None:
     def healthy() -> bool:
@@ -101,6 +104,7 @@ class Chat:
     def __init__(self, size: str, voice: Voice | None):
         self.size, self.voice = size, voice
         self.lock = threading.Lock()
+        self.cancel = threading.Event()
         self.emit = lambda event: None
         self.reset()
 
@@ -116,21 +120,33 @@ class Chat:
 
         return replace(tool, function=run)
 
+    def interrupt(self) -> None:
+        """Stop the answer and the voice. The agent forgets the interrupted turn."""
+        if self.lock.locked():
+            self.cancel.set()
+        if self.voice:
+            self.voice.hush()
+
     def ask(self, text: str, emit, speak: bool) -> None:
         split = SentenceSplitter()
         say = self.voice.say if speak and self.voice else lambda sentence: None
 
         def on_text(piece: str) -> None:
+            if self.cancel.is_set():
+                raise InterruptedError
             emit({"text": piece})
             for sentence in split.feed(piece):
                 say(sentence)
 
         with self.lock:
             self.emit = emit
+            self.cancel.clear()
             try:
                 self.agent.ask(text, on_text)
                 for sentence in split.flush():
                     say(sentence)
+            except InterruptedError:
+                emit({"interrupted": True})
             except Exception as error:  # noqa: BLE001  the page shows the reason
                 emit({"error": f"{type(error).__name__}: {error}"})
 
@@ -156,6 +172,9 @@ def handler(chat: Chat):
             self.end_headers()  # HTTP/1.0: no length, the stream ends when the socket closes
             if self.path == "/reset":
                 return chat.reset()
+            if self.path == "/hush":
+                chat.interrupt()
+                return None
             if self.path == "/stop":
                 return chat.voice.stop.set()
 

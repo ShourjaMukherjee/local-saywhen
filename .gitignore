@@ -22,3 +22,4 @@ data/
 
 # pi harness
 agent/pi/node_modules/
+.claude/

@@ -14,7 +14,10 @@ from saywhen.agent.tools import Tool, run_tool
 
 SYSTEM_PROMPT = (
     "You are a voice assistant on the user's Mac. Your replies are read aloud: "
-    "answer in one or two short sentences of plain text, with no lists or markdown."
+    "answer in one or two short sentences of plain text, with no lists or markdown. "
+    "Call a tool for the time, the date and the user's notes: never guess them, and never "
+    "say that a note is saved unless you called add_note. "
+    "Answer all other questions from your own knowledge."
 )
 STEP_LIMIT_REPLY = "I stopped because this needed too many steps."
 

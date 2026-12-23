@@ -13,7 +13,10 @@ A voice agent that answers: speech in, a local LLM, speech out.
 ## Dictation
 
 - [ ] Try it in apps that block simulated typing, and list the limits in the README
-- [ ] Smaller or faster speech model: Kyutai 4-bit, Parakeet, Moonshine. Measure word error rate, delay, memory
+- [x] Kyutai 4-bit and 8-bit measured: same word error rate, 4-bit is fastest (README)
+- [ ] Make 4-bit the default
+- [ ] Number normalisation in the word error rate (digits against number words)
+- [ ] Run Parakeet TDT 0.6B v3 and Moonshine through `scripts/stt_bench.py`
 - [ ] Check the start-of-stream failure on more microphones and speakers
 - [ ] Run as a menu bar app, not from a terminal
 - [ ] Chrome extension, to share it. Two routes: a thin extension that talks to this app on localhost,

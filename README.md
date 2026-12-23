@@ -28,6 +28,19 @@ With 0.32 s or less it transcribed everything. The upstream MLX script does the 
 So the app holds the audio until it hears speech, then feeds the model from 0.4 s before that.
 Measured on one recording from one microphone.
 
+## Speech model size
+
+`scripts/stt_bench.py`, 120 English eot-bench turns per row, M3 with 16 GB.
+
+| Weights | Word error, general | Word error, accented | Time per second of audio | MLX peak memory |
+|---|---|---|---|---|
+| 16-bit | 15.8% | 20.8% | 0.50 s | 2.49 GB |
+| 8-bit | 16.1% | 20.4% | 0.51 s | 1.92 GB |
+| 4-bit | 16.1% | 20.3% | 0.36 s | 1.55 GB |
+
+- 4-bit costs no accuracy on this data and is the fastest: `uv run saywhen --quantize 4`.
+- The error rates are too high as absolute values. The model writes "216-358" where the reference has "two sixteen three five eight", and each digit counts as an error. Number normalisation is not done yet.
+
 ## Next: turn detection
 
 This repo also holds a study of end-of-turn models (Smart Turn, the Kyutai pause heads): audio edits, an evaluation path and a reproduced baseline.

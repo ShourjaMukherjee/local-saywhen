@@ -1,0 +1,4 @@
+weights,turns,wer_general,wer_accented,realtime_factor,mlx_peak_gb,max_rss_gb
+bf16,120,15.8,20.84,0.5,2.49,3.02
+8-bit,120,16.05,20.41,0.513,1.92,1.84
+4-bit,120,16.05,20.26,0.355,1.55,2.13

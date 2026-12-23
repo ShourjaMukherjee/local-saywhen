@@ -100,6 +100,21 @@ Five clips in one process, other jobs running on the machine, so timings are rou
 - Weights: CC-BY 4.0 (model cards). Attribution required. Downloads are anonymous and ungated.
 - English and French only. 24 kHz mono input, 1920 samples per step.
 - Text lags audio by 0.5 s.
-- `max_steps=4096` is about 5.5 minutes per `LmGen`.
+- `max_steps` sets the stream length: 4096 is about 5.5 minutes. A 30 minute limit costs no time or memory.
 - No echo cancellation in the Python or MLX path; Unmute relies on the browser's (`unmute/frontend/src/app/useMicrophoneAccess.ts:16`).
-- Not checked: live mic, real human speech, French, noise.
+- Not checked: French, noise, more than one speaker.
+
+## Start of stream (live microphone)
+
+One recording, external microphone, speech level 0.02 RMS (the TTS clips are 0.17).
+
+| Quiet before the first speech | Text |
+|---|---|
+| 0 to 0.32 s | complete |
+| 0.48 s or more (zeros or real room noise) | none, for the whole stream |
+
+- Upstream `stt_from_file_mlx.py` fails the same way, so it is the model on MLX, not the wrapper.
+- The TTS clips do not fail, even at 0.1x level. Gain alone did not fix the recording.
+- A pause of up to 4 s in the middle of a stream is fine.
+- The first stream after loading is worse than later ones.
+- Fix in `app/dictate.py`: feed the model from 0.4 s before the first speech; `KyutaiSTT` runs one throwaway stream at load.

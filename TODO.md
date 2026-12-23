@@ -5,6 +5,7 @@
 A voice agent that answers: speech in, a local LLM, speech out.
 
 - [ ] Pick the pieces: small local LLM (mlx-lm), Pocket TTS for the voice
+- [ ] Agent harness: try the pi harness against a local model server; else a minimal loop of our own
 - [ ] End-of-turn detection, so the agent knows when to answer (Smart Turn, Kyutai pause heads)
 - [ ] Interruption: stop the reply when the user speaks
 - [ ] Decide: same repo or a second one

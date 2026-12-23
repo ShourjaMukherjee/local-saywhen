@@ -19,6 +19,7 @@ Tap the key again to stop. A level meter shows while it records, and a sound mar
 
     uv run saywhen --file clip.wav   # same pipeline on a file
     uv run saywhen --quantize 4      # 4-bit speech model: less memory, faster
+    uv run saywhen --mic MacBook     # pick the input device by part of its name
 
 ## A finding
 

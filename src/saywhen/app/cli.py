@@ -37,13 +37,19 @@ class Mic:
     Between dictations it keeps only the last few frames in memory.
     """
 
-    def __init__(self):
+    def __init__(self, name: str | None = None):
         import sounddevice as sd
 
+        inputs = [d for d in sd.query_devices() if d["max_input_channels"] > 0]
+        matches = [d for d in inputs if (name or "").lower() in d["name"].lower()]
+        if name and len(matches) != 1:
+            raise SystemExit(f"--mic {name!r}: pick one of {[d['name'] for d in inputs]}")
+        device = matches[0] if name else sd.query_devices(kind="input")
         self.recent = deque(maxlen=PREROLL_FRAMES)
         self.live: queue.Queue[np.ndarray] | None = None
-        self.name = sd.query_devices(kind="input")["name"]
+        self.name = device["name"]
         self.stream = sd.InputStream(
+            device=device["index"],
             channels=1,
             dtype="float32",
             samplerate=SAMPLE_RATE,
@@ -71,25 +77,30 @@ class Mic:
             self.live = None
 
 
+QUIET_PEAK = 0.2  # recordings that lost text peaked below this; a clear voice peaks near 0.8
+
+
 def report(result: Result, seconds: float) -> None:
     print(
         f"[{result.reason}] {result.audio_s:.1f}s audio ({result.speech_s:.1f}s speech, "
         f"peak {result.peak:.2f}) in {seconds:.1f}s"
     )
+    if result.speech_s >= 1 and result.peak < QUIET_PEAK:
+        print("Input is quiet. Raise the input volume, or pick another microphone with --mic.")
 
 
 def play(sound: str) -> None:
     subprocess.Popen(["afplay", sound])
 
 
-def listen(dictation: Dictation, save_audio: str | None) -> None:
+def listen(dictation: Dictation, mic_name: str | None, save_audio: str | None) -> None:
     import soundfile as sf
     from pynput import keyboard
 
     from saywhen.app.insert import Typist
     from saywhen.app.overlay import Overlay
 
-    mic = Mic()
+    mic = Mic(mic_name)
     overlay = Overlay()
     pressed, stop, busy = threading.Event(), threading.Event(), threading.Event()
 
@@ -139,6 +150,7 @@ def main() -> None:
         "--file", help="transcribe this audio file, with no microphone and no typing"
     )
     parser.add_argument("--quantize", type=int, choices=[4, 8], help="bits for the STT weights")
+    parser.add_argument("--mic", metavar="NAME", help="input device, by part of its name")
     parser.add_argument("--save-audio", metavar="WAV", help="keep the last dictation, to debug it")
     args = parser.parse_args()
 
@@ -150,4 +162,4 @@ def main() -> None:
         print(result.text)
         report(result, time.perf_counter() - start)
         return
-    listen(dictation, args.save_audio)
+    listen(dictation, args.mic, args.save_audio)

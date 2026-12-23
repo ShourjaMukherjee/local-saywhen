@@ -11,7 +11,6 @@ A voice agent that answers: speech in, a local LLM, speech out.
 
 ## Dictation
 
-- [ ] Choose the microphone by name (`--mic`), and warn when the level is too low
 - [ ] Try it in apps that block simulated typing, and list the limits in the README
 - [ ] Smaller or faster speech model: Kyutai 4-bit, Parakeet, Moonshine. Measure word error rate, delay, memory
 - [ ] Check the start-of-stream failure on more microphones and speakers

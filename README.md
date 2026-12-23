@@ -32,7 +32,9 @@ Measured on one recording from one microphone.
 
     uv run python -m saywhen.app.chat
 
-A chat page at http://127.0.0.1:8090. Type, or click Speak: Kyutai STT hears you, Smart Turn decides that you have finished, Qwen3.5 4B answers through a small agent loop with three tools, and Pocket TTS speaks the answer. The page lists what works and what does not. Setup of the model and the voice: `docs/leads/pi.md`, `docs/leads/tts.md`.
+Open http://127.0.0.1:8090 in Chrome or Safari. Click the wave button for voice mode: talk, and stop. Kyutai STT hears you, Smart Turn decides that you have finished, Qwen3.5 4B answers through a small agent loop with three tools, and Pocket TTS speaks the answer. Talk over the answer to interrupt it. The microphone button only dictates into the text box. The page lists what works and what does not.
+
+Setup of the model and the voice: `docs/leads/pi.md`, `docs/leads/tts.md`.
 
 ## Speech model size
 

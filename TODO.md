@@ -12,7 +12,10 @@ A voice agent that answers: speech in, a local LLM, speech out.
 - [ ] Limit pi's tools and turns: it has no sandbox and no turn limit
 - [x] Chat page joins the parts: voice in, Smart Turn end of turn, agent, spoken answer
 - [x] Interruption by Speak or Esc: stops the voice and the answer
-- [ ] Interruption by voice. Needs echo cancellation: move the microphone and the playback into the browser, as Unmute does
+- [x] Voice mode: browser microphone and playback (echo cancellation), turns end by Smart Turn, talk over the answer to interrupt
+- [ ] Test voice mode on loudspeakers: does the answer interrupt itself?
+- [ ] First sound comes about 3 s after the end of speech: speak the first clause sooner
+- [ ] An interrupted turn is dropped from the agent's history: keep what was said
 - [ ] Pipecat: not used, except its Smart Turn model. Look again if the pipeline grows (more transports, more services)
 - [ ] Chat page on pi (RPC) as a second backend
 - [ ] Measure memory and delay of all parts together

@@ -12,9 +12,12 @@ import subprocess
 import threading
 import time
 import urllib.request
+from collections import deque
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+import numpy as np
 
 from saywhen.agent import Agent, ChatModel, SentenceSplitter, example_tools
 
@@ -31,8 +34,10 @@ class Voice:
     def __init__(self):
         from saywhen.app.cli import Mic
         from saywhen.app.dictate import Dictation
+        from saywhen.models.smart_turn import SmartTurn
 
         self.dictation, self.mic, self.stop = Dictation(4), Mic(), threading.Event()
+        self.turn = SmartTurn("cpu")
         self.speaker = None
         if TTS_PYTHON.exists():
             self.speaker = subprocess.Popen(
@@ -46,8 +51,23 @@ class Voice:
             self.speaker.stdout.readline()  # "ready"
 
     def listen(self, emit) -> None:
+        """Ends on Stop, or when Smart Turn says after a pause that the speaker has finished."""
+        from saywhen.app.endpoint import Endpointer
+        from saywhen.models.kyutai_stt import FRAME, SAMPLE_RATE
+        from saywhen.models.smart_turn import SECONDS
+
+        recent = deque(maxlen=round(SECONDS * SAMPLE_RATE / FRAME))
+
+        def frames():
+            for frame in self.mic.frames(self.stop):
+                recent.append(frame)
+                yield frame
+
         self.stop.clear()
-        self.dictation.run(self.mic.frames(self.stop), lambda piece: emit({"text": piece}))
+        score = lambda: self.turn.score(np.concatenate(recent), SAMPLE_RATE)
+        endpoint = Endpointer(score, no_speech_s=15)
+        result = self.dictation.run(frames(), lambda piece: emit({"text": piece}), endpoint)
+        emit({"ended": result.reason})
 
     def say(self, sentence: str) -> None:
         if self.speaker:

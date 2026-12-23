@@ -10,7 +10,10 @@ A voice agent that answers: speech in, a local LLM, speech out.
 - [x] Own minimal loop (`src/saywhen/agent/`) answers and calls tools on the 2B model
 - [ ] Keep one pi process per conversation (RPC), so the agent has memory
 - [ ] Limit pi's tools and turns: it has no sandbox and no turn limit
-- [ ] Join the parts: dictation text to the agent, sentences to Pocket TTS
+- [x] Chat page joins the parts: voice in, Smart Turn end of turn, agent, spoken answer
+- [ ] Interruption: stop the voice when the user speaks. No echo cancellation yet, so the microphone hears the answer
+- [ ] Chat page on pi (RPC) as a second backend
+- [ ] Measure memory and delay of all parts together
 - [ ] End-of-turn detection, so the agent knows when to answer (Smart Turn, Kyutai pause heads)
 - [ ] Interruption: stop the reply when the user speaks
 - [ ] Decide: same repo or a second one

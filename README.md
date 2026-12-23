@@ -28,6 +28,12 @@ With 0.32 s or less it transcribed everything. The upstream MLX script does the 
 So the app holds the audio until it hears speech, then feeds the model from 0.4 s before that.
 Measured on one recording from one microphone.
 
+## Talk to it
+
+    uv run python -m saywhen.app.chat
+
+A chat page at http://127.0.0.1:8090. Type, or click Speak: Kyutai STT hears you, Smart Turn decides that you have finished, Qwen3.5 4B answers through a small agent loop with three tools, and Pocket TTS speaks the answer. The page lists what works and what does not. Setup of the model and the voice: `docs/leads/pi.md`, `docs/leads/tts.md`.
+
 ## Speech model size
 
 `scripts/stt_bench.py`, 120 English eot-bench turns per row, M3 with 16 GB.

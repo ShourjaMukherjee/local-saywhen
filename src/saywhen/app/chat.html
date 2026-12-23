@@ -46,7 +46,7 @@
   <h2>Not built yet</h2>
   <p>Interruption while the voice speaks. Internet. Timers. Control of apps or files.</p>
   <h2>How it works</h2>
-  <p>A small local model answers. It has three tools: the clock, save a note, read the notes. Speak uses the dictation model for your voice and Pocket TTS for the answer. It remembers the last 10 turns of this chat.</p>
+  <p>A small local model answers. It has three tools: the clock, save a note, read the notes. Speak uses the dictation model for your voice, Smart Turn to hear that you have finished, and Pocket TTS for the answer. It remembers the last 10 turns of this chat.</p>
 </aside>
 
 <script>
@@ -116,7 +116,7 @@ mic.onclick = async () => {
   if (mic.textContent === "Stop") return fetch("/stop", { method: "POST" });
   mic.textContent = "Stop";
   box.value = "";
-  await events("/listen", {}, (event) => { box.value += event.text; });
+  await events("/listen", {}, (event) => { if (event.text) box.value += event.text; });
   mic.textContent = "Speak";
   const message = box.value.trim();
   box.value = "";

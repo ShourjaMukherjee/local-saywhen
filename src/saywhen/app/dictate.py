@@ -34,8 +34,13 @@ class Dictation:
         self.stt = KyutaiSTT(quantize)
         self.vad = load_silero_vad(onnx=True)
 
-    def run(self, frames: Iterable[np.ndarray], on_text=lambda piece: None) -> Result:
-        """Consume 24 kHz frames of 1920 samples. The caller ends the dictation by ending `frames`."""
+    def run(
+        self, frames: Iterable[np.ndarray], on_text=lambda piece: None, endpoint=None
+    ) -> Result:
+        """Consume 24 kHz frames of 1920 samples until `frames` ends.
+
+        Dictation has no automatic stop. A voice turn passes an `Endpointer` to end by itself.
+        """
         self.stt.reset()
         self.vad.reset_states()
         pending = np.zeros(0, dtype=np.float32)
@@ -70,6 +75,9 @@ class Dictation:
                     started = True
                     for held in waiting:
                         hear(held)
+            if endpoint and endpoint.update(speech and started, FRAME_S):
+                reason = endpoint.reason
+                break
             if quiet_s >= IDLE_STOP_S:
                 reason = "idle"
                 break
